@@ -1,0 +1,50 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+
+@theme {
+  --font-sans: 'Inter Variable', Inter, system-ui, sans-serif;
+  --color-navy: #101b2d;
+  --color-navy-800: #1a2942;
+  --color-navy-700: #263a5a;
+  --color-blue: #2563eb;
+  --color-blue-dark: #1d4fc4;
+  --color-blue-soft: #e6eefe;
+  --color-yellow: #f5b82e;
+  --color-yellow-dark: #e2a413;
+  --color-yellow-soft: #fef3d6;
+  --color-ground: #f5f7fb;
+  --color-line: #dde3ee;
+  --color-muted: #56637a;
+  --color-green: #12805c;
+  --color-green-soft: #dff4eb;
+  --color-red: #c4312b;
+  --color-red-soft: #fde8e6;
+  --shadow-pop: 0 18px 50px -12px rgb(16 27 45 / 0.35);
+}
+
+@layer base {
+  html { color-scheme: light; scroll-behavior: smooth; }
+  body { @apply bg-ground font-sans text-navy antialiased; }
+  h1, h2, h3 { @apply font-bold tracking-tight text-balance; }
+  button, a, select, summary, [role='switch'] { @apply cursor-pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 3px solid var(--color-blue); outline-offset: 2px; border-radius: 4px; }
+  .on-dark :focus-visible { outline-color: var(--color-yellow); }
+}
+
+@utility tnum { font-variant-numeric: tabular-nums; }
+@utility no-bar { scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
+
+@keyframes beacon { 0%, 60%, 100% { opacity: 0.15; } 10%, 40% { opacity: 1; } }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+@keyframes sheet { from { transform: translateY(40px); opacity: 0; } }
+@keyframes lane { to { stroke-dashoffset: -52; } }
+@keyframes ping-ring { from { r: 9px; opacity: 0.5; } to { r: 24px; opacity: 0; } }
+.animate-beacon { animation: beacon 1.6s infinite; }
+.animate-rise { animation: rise 0.25s ease-out; }
+.animate-sheet { animation: sheet 0.22s ease-out; }
+.animate-lane { animation: lane 1.4s linear infinite; }
+.animate-ring { animation: ping-ring 1.8s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

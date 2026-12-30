@@ -1,0 +1,25 @@
+import type { Service } from '@/types';
+
+export const SEED_SERVICES: Service[] = [
+  { id: 'svc-towing', category: 'towing', name: 'Emergency towing', symptom: 'It won’t move at all', basePrice: 1499, enabled: true,
+    description: 'Flatbed recovery to a garage or address you choose within the city.',
+    includes: ['Flatbed or wheel-lift truck', 'Wheel straps and safety chains', 'Drop at your chosen garage'] },
+  { id: 'svc-battery', category: 'battery', name: 'Battery jump-start', symptom: 'The battery is dead', basePrice: 499, enabled: true,
+    description: 'A booster pack start, plus a quick check of the battery and alternator.',
+    includes: ['Portable booster start', 'Battery voltage check', 'Alternator charging check'] },
+  { id: 'svc-tyre', category: 'tyre', name: 'Flat tyre assistance', symptom: 'I have a flat tyre', basePrice: 449, enabled: true,
+    description: 'Spare fitted on the spot, or a tubeless puncture repaired at the roadside.',
+    includes: ['Spare wheel fitting', 'Tubeless puncture plug', 'Pressure set on all four'] },
+  { id: 'svc-fuel', category: 'fuel', name: 'Fuel delivery', symptom: 'I’m out of fuel', basePrice: 399, enabled: true,
+    description: 'Enough petrol or diesel to reach the next pump. Fuel is billed at pump price.',
+    includes: ['Up to 5 litres carried', 'Petrol or diesel', 'Restart support'] },
+  { id: 'svc-breakdown', category: 'breakdown', name: 'Car breakdown repair', symptom: 'It broke down while driving', basePrice: 799, enabled: true,
+    description: 'A mechanic diagnoses the fault and fixes what can be fixed at the roadside.',
+    includes: ['On-site diagnosis', 'Minor electrical and hose repairs', 'Tow advice if it needs a garage'] },
+  { id: 'svc-lockout', category: 'lockout', name: 'Lockout assistance', symptom: 'I’m locked out', basePrice: 599, enabled: true,
+    description: 'Door opened without damage after a quick ownership check.',
+    includes: ['Ownership check first', 'Non-destructive entry', 'Most makes and models'] },
+  { id: 'svc-general', category: 'general', name: 'General roadside assistance', symptom: 'I’m not sure what’s wrong', basePrice: 549, enabled: true,
+    description: 'Not sure of the problem? A technician comes, checks and tells you what it needs.',
+    includes: ['20-point roadside check', 'Coolant, oil and fuse top-ups', 'Clear next step'] },
+];
