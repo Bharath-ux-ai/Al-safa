@@ -1,3 +1,5 @@
+import { useI18n } from '@/context/LanguageContext';
+
 /** Original illustration: a flatbed at work on a Bangalore flyover at night. */
 
 const towers: Array<[x: number, w: number, h: number]> = [
@@ -63,8 +65,9 @@ export function TowTruck() {
 }
 
 export function HeroScene({ className }: { className?: string }) {
+  const { t } = useI18n();
   return (
-    <svg viewBox="0 0 1440 440" preserveAspectRatio="xMidYMax slice" className={className} role="img" aria-label="A yellow flatbed tow truck carrying a car along a Bangalore road at night">
+    <svg viewBox="0 0 1440 440" preserveAspectRatio="xMidYMax slice" className={className} role="img" aria-label={t('home.heroIllustration')}>
       <defs>
         <linearGradient id="beam"><stop stopColor="#ffe9ad" stopOpacity="0.6" /><stop offset="1" stopColor="#ffe9ad" stopOpacity="0" /></linearGradient>
         <radialGradient id="beacon"><stop stopColor="#ffb63d" stopOpacity="0.85" /><stop offset="1" stopColor="#ffb63d" stopOpacity="0" /></radialGradient>

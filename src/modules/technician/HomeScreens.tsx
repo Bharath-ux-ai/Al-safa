@@ -28,12 +28,12 @@ export function TechLogin() {
 
 function JobCard({ job, baseArea }: { job: Booking; baseArea: string }) {
   const base = areaById(baseArea)!;
-  const { t, serviceName, areaName } = useI18n();
+  const { t, serviceName, areaName, bookingProblem } = useI18n();
   return (
     <Panel className={job.status === 'assigned' ? 'border-2 border-yellow' : ''}>
       <div className="p-4">
         <div className="flex items-start gap-3"><ServiceIcon category={job.serviceCategory} size={26} className="mt-0.5 text-blue" /><div className="min-w-0 flex-1"><h3 className="text-lg leading-tight">{serviceName(job.serviceId, job.serviceName)}</h3><p className="tnum mt-0.5 text-[15px] text-muted">{t('tech.distTime', { area: areaName(job.location.areaId), km: roadKm(base, job.location).toFixed(1), min: driveMinutes(base, job.location) })}</p></div>{job.status === 'assigned' && <Badge tone="yellow">{t('tech.newBadge')}</Badge>}</div>
-        <p className="mt-3 text-[15px]">{job.problem}</p>
+        <p className="mt-3 text-[15px]">{bookingProblem(job.problem)}</p>
         {job.status !== 'assigned' && <div className="mt-3"><RoadProgress status={job.status} compact /></div>}
         <Button to={`/tech/jobs/${job.id}`} className="mt-4 w-full" variant={job.status === 'assigned' ? 'accent' : 'primary'}>{job.status === 'assigned' ? t('tech.viewRespond') : t('tech.continueJob')}</Button>
       </div>

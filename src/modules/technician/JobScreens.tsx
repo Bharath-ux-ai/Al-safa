@@ -39,7 +39,12 @@ function JobActions({ job }: { job: Booking }) {
   const [finishing, setFinishing] = useState(false);
   const { t, money } = useI18n();
   const step = nextTechnicianStep[job.status];
-  const rejectReasons = [t('tech.rejectReason1'), t('tech.rejectReason2'), t('tech.rejectReason3'), t('tech.rejectReason4')];
+  const rejectReasons = [
+    { value: 'Too far away', label: t('tech.rejectReason1') },
+    { value: 'Missing a tool or part', label: t('tech.rejectReason2') },
+    { value: 'Vehicle problem', label: t('tech.rejectReason3') },
+    { value: 'Shift is ending', label: t('tech.rejectReason4') },
+  ];
 
   const advance = async () => {
     if (!step) return;
@@ -66,7 +71,7 @@ function JobActions({ job }: { job: Booking }) {
 }
 
 export function TechJob() {
-  const { t, serviceName, areaName, vehicleTypeLabel, fuelTypeLabel, money } = useI18n();
+  const { t, serviceName, areaName, vehicleTypeLabel, fuelTypeLabel, money, bookingProblem } = useI18n();
   const whenText = useWhenText();
   return (
     <OwnJob title={t('tech.jobDetails')} back="/tech">{(job, tech) => {
@@ -74,7 +79,7 @@ export function TechJob() {
       return (
         <Screen title={t('tech.jobDetails')} back={true} footer={job.status !== 'cancelled' && <JobActions job={job} />}>
           <div><div className="mb-3 flex items-start justify-between gap-3"><div><h2 className="text-2xl">{serviceName(job.serviceId, job.serviceName)}</h2><p dir="ltr" className="tnum w-fit text-sm text-muted">{job.id}</p></div><StatusBadge status={job.status} /></div><RoadProgress status={job.status} compact /></div>
-          <Panel title={t('tech.problem')}><p className="p-4 text-[17px]">{job.problem}</p></Panel>
+          <Panel title={t('tech.problem')}><p className="p-4 text-[17px]">{bookingProblem(job.problem)}</p></Panel>
           <Panel title={t('tech.customer')}><div className="flex items-center gap-3 p-4"><Avatar name={job.contact.name} /><b className="min-w-0 flex-1">{job.contact.name}</b><CallButton name={job.contact.name} phone={job.contact.phone} /></div></Panel>
           <Panel title={t('tech.vehicle')}><div className="flex items-center gap-4 p-4"><VehicleArt type={job.vehicle.type} className="h-12" /><div><b className="block">{job.vehicle.make} {job.vehicle.model}</b><span className="mb-1.5 block text-sm text-muted">{vehicleTypeLabel(job.vehicle.type)}, {fuelTypeLabel(job.vehicle.fuel).toLowerCase()}</span><Plate reg={job.vehicle.registration} /></div></div></Panel>
           <Panel title={t('tech.location')} className="overflow-hidden">

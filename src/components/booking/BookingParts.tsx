@@ -28,7 +28,7 @@ export function BookingRow({ booking: b, to, aside }: { booking: Booking; to: st
 }
 
 export function BookingFacts({ booking: b, showContact }: { booking: Booking; showContact?: boolean }) {
-  const { t, areaName } = useI18n();
+  const { t, areaName, bookingProblem } = useI18n();
   const whenText = useWhenText();
   return (
     <Facts rows={[
@@ -39,7 +39,7 @@ export function BookingFacts({ booking: b, showContact }: { booking: Booking; sh
       showContact && [t('booking.fact.mobile'), <span key="m" dir="ltr" className="inline-block">{phoneText(b.contact.phone)}</span>],
       [t('booking.fact.location'), [b.location.address, b.location.landmark, areaName(b.location.areaId)].filter(Boolean).join(', ')],
       [t('booking.fact.when'), whenText(b)],
-      [t('booking.fact.problem'), b.problem],
+      [t('booking.fact.problem'), bookingProblem(b.problem)],
     ]} />
   );
 }

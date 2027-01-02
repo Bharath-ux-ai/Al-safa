@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import type { Booking } from '@/types';
-import { Button, ConfirmDialog } from '@/components/ui';
+import { Button, ConfirmDialog, type ReasonOption } from '@/components/ui';
 import { useI18n } from '@/context/LanguageContext';
 import { useAction } from '@/hooks/useAction';
 import { services } from '@/services';
 
-export function CancelBooking({ booking, by, reasons, className }: { booking: Booking; by: string; reasons: string[]; className?: string }) {
+export function CancelBooking({ booking, by, reasons, className }: { booking: Booking; by: string; reasons: ReasonOption[]; className?: string }) {
   const [open, setOpen] = useState(false);
   const { run } = useAction();
   const { t, serviceName } = useI18n();
@@ -19,7 +19,12 @@ export function CancelBooking({ booking, by, reasons, className }: { booking: Bo
   );
 }
 
-export const useCustomerCancelReasons = () => {
+export const useCustomerCancelReasons = (): ReasonOption[] => {
   const { t } = useI18n();
-  return [t('cancel.reason1'), t('cancel.reason2'), t('cancel.reason3'), t('cancel.reason4')];
+  return [
+    { value: 'The problem is solved', label: t('cancel.reason1') },
+    { value: 'I found other help', label: t('cancel.reason2') },
+    { value: 'Booked by mistake', label: t('cancel.reason3') },
+    { value: 'The wait is too long', label: t('cancel.reason4') },
+  ];
 };

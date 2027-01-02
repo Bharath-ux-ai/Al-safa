@@ -52,14 +52,24 @@ export function Modal({ open, onClose, title, children, footer, wide }: {
     </div>, root);
 }
 
+export type ReasonOption = string | { value: string; label: string };
+
 /** Confirmation with an optional choice of reasons. */
 export function ConfirmDialog({ open, onClose, onConfirm, title, message, confirmLabel, cancelLabel, danger, reasons }: {
   open: boolean; onClose: () => void; onConfirm: (reason: string) => unknown; title: string; message: ReactNode;
-  confirmLabel: string; cancelLabel?: string; danger?: boolean; reasons?: string[];
+  confirmLabel: string; cancelLabel?: string; danger?: boolean; reasons?: ReasonOption[];
 }) {
   const { t } = useI18n();
+  const normalized = reasons?.map((r) => (typeof r === 'string' ? { value: r, label: r } : r));
+  const firstValue = normalized?.[0]?.value ?? '';
   const [busy, setBusy] = useState(false);
-  const [reason, setReason] = useState(reasons?.[0] ?? '');
+  const [reason, setReason] = useState(firstValue);
+
+  useEffect(() => {
+    if (!normalized?.length) { setReason(''); return; }
+    if (open || !normalized.some((r) => r.value === reason)) setReason(normalized[0]!.value);
+  }, [open, firstValue]);
+
   const confirm = async () => {
     setBusy(true);
     try { await onConfirm(reason); onClose(); } finally { setBusy(false); }
@@ -70,12 +80,12 @@ export function ConfirmDialog({ open, onClose, onConfirm, title, message, confir
       <Button variant={danger ? 'danger' : 'primary'} loading={busy} onClick={confirm}>{confirmLabel}</Button>
     </>}>
       <div className="text-[15px] leading-relaxed text-muted">{message}</div>
-      {reasons && (
+      {normalized && (
         <fieldset className="mt-4 space-y-1">
           <legend className="mb-1 text-sm font-semibold">{t('ui.reason')}</legend>
-          {reasons.map((r) => (
-            <label key={r} className="flex min-h-10 cursor-pointer items-center gap-3 text-[15px]">
-              <input type="radio" name="reason" className="size-4 accent-blue" checked={reason === r} onChange={() => setReason(r)} />{r}
+          {normalized.map((r) => (
+            <label key={r.value} className="flex min-h-10 cursor-pointer items-center gap-3 text-[15px]">
+              <input type="radio" name="reason" className="size-4 shrink-0 accent-blue" checked={reason === r.value} onChange={() => setReason(r.value)} />{r.label}
             </label>
           ))}
         </fieldset>

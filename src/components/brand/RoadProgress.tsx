@@ -18,7 +18,7 @@ export function RoadProgress({ status, compact }: { status: BookingStatus; compa
         <span className="absolute top-1/2 grid h-7 w-9 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-md bg-yellow text-navy transition-[left] duration-700" style={{ left: edge }}><Truck size={18} /></span>
       </div>
       {!compact && (
-        <ol className="mt-2 hidden justify-between text-[13px] @xl:flex">
+        <ol className="mt-2 hidden justify-between gap-2 text-center text-xs leading-tight @2xl:flex">
           {BOOKING_FLOW.map((s, i) => (
             <li key={s} className={i === step ? 'font-bold text-navy' : i < step ? 'font-medium text-navy' : 'text-muted'}>{statusLabel(s)}</li>
           ))}

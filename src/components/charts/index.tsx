@@ -11,7 +11,7 @@ export function ColumnChart({ data, format, label }: { data: Bar[]; format: (n: 
   const step = 10 ** Math.floor(Math.log10(max));
   const top = Math.ceil(max / step) * step;
   const shown = active === null ? null : data[active];
-  const every = Math.ceil(data.length / 5);
+  const every = Math.ceil(data.length / 4);
   return (
     <figure aria-label={label}>
       <p className="tnum h-6 text-sm text-muted" aria-live="polite">
@@ -26,7 +26,7 @@ export function ColumnChart({ data, format, label }: { data: Bar[]; format: (n: 
             </button>
           ))}
         </div>
-        <div className="mt-1.5 flex gap-[3px] text-xs text-muted" aria-hidden>
+        <div className="mt-1.5 flex gap-[3px] text-[11px] text-muted" aria-hidden>
           {data.map((d, i) => <span key={d.label} className="flex-1 overflow-visible text-center whitespace-nowrap">{(data.length - 1 - i) % every === 0 ? <span className="inline-block w-0 -translate-x-6">{d.label}</span> : ''}</span>)}
         </div>
       </div>

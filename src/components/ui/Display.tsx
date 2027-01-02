@@ -66,8 +66,8 @@ export const EmptyState = ({ icon: Icon, title, text, action }: { icon: LucideIc
 export const Facts = ({ rows, className = '' }: { rows: Array<[string, ReactNode] | false | undefined>; className?: string }) => (
   <dl className={`divide-y divide-line text-[15px] ${className}`}>
     {rows.map((r) => r && (
-      <div key={r[0]} className="flex items-baseline justify-between gap-6 py-2.5">
-        <dt className="shrink-0 text-muted">{r[0]}</dt><dd className="min-w-0 text-end font-medium break-words">{r[1]}</dd>
+      <div key={r[0]} className="flex items-baseline justify-between gap-4 py-2.5">
+        <dt className="max-w-[46%] text-muted">{r[0]}</dt><dd className="min-w-0 flex-1 text-end font-medium break-words">{r[1]}</dd>
       </div>
     ))}
   </dl>

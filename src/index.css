@@ -1,34 +1,42 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/inter';
+@import '@fontsource-variable/plus-jakarta-sans';
+@import '@fontsource/cormorant-garamond/500.css';
+@import '@fontsource/cormorant-garamond/600.css';
+@import '@fontsource/cormorant-garamond/500-italic.css';
+@import '@fontsource/cormorant-garamond/600-italic.css';
+@import '@fontsource-variable/jetbrains-mono';
 
 @theme {
-  --font-sans: 'Inter Variable', Inter, system-ui, sans-serif;
-  --color-navy: #101b2d;
-  --color-navy-800: #1a2942;
-  --color-navy-700: #263a5a;
-  --color-blue: #2563eb;
-  --color-blue-dark: #1d4fc4;
-  --color-blue-soft: #e6eefe;
-  --color-yellow: #f5b82e;
-  --color-yellow-dark: #e2a413;
-  --color-yellow-soft: #fef3d6;
-  --color-ground: #f5f7fb;
-  --color-line: #dde3ee;
-  --color-muted: #56637a;
-  --color-green: #12805c;
-  --color-green-soft: #dff4eb;
-  --color-red: #c4312b;
-  --color-red-soft: #fde8e6;
-  --shadow-pop: 0 18px 50px -12px rgb(16 27 45 / 0.35);
+  --font-sans: 'Plus Jakarta Sans Variable', system-ui, -apple-system, sans-serif;
+  --font-serif: 'Cormorant Garamond', Georgia, serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+  --color-navy: #090e17;
+  --color-navy-800: #121a28;
+  --color-navy-700: #1c2638;
+  --color-blue: #1e40af;
+  --color-blue-dark: #16318a;
+  --color-blue-soft: #ebf0fa;
+  --color-yellow: #d9ac4b;
+  --color-yellow-dark: #bd8f2c;
+  --color-yellow-soft: #f9f2e1;
+  --color-ground: #f6f4ef;
+  --color-line: #e4dfd4;
+  --color-muted: #5a6270;
+  --color-green: #0f7653;
+  --color-green-soft: #dff4ea;
+  --color-red: #b92b27;
+  --color-red-soft: #fde8e7;
+  --shadow-pop: 0 24px 60px -16px rgb(9 14 23 / 0.28);
 }
 
 @layer base {
   html { color-scheme: light; scroll-behavior: smooth; }
-  body { @apply bg-ground font-sans text-navy antialiased; }
-  h1, h2, h3 { @apply font-bold tracking-tight text-balance; }
+  body { @apply bg-ground font-sans text-navy antialiased selection:bg-yellow/30 selection:text-navy; }
+  h1, h2, h3 { @apply font-semibold tracking-[-0.025em] text-balance; }
   button, a, select, summary, [role='switch'] { @apply cursor-pointer; }
   button:disabled { cursor: not-allowed; }
-  :focus-visible { outline: 3px solid var(--color-blue); outline-offset: 2px; border-radius: 4px; }
+  :focus:not(:focus-visible) { outline: none; }
+  :focus-visible { outline: 2px solid var(--color-yellow-dark); outline-offset: 2px; border-radius: 6px; }
   .on-dark :focus-visible { outline-color: var(--color-yellow); }
 }
 
@@ -40,11 +48,20 @@
 @keyframes sheet { from { transform: translateY(40px); opacity: 0; } }
 @keyframes lane { to { stroke-dashoffset: -52; } }
 @keyframes ping-ring { from { r: 9px; opacity: 0.5; } to { r: 24px; opacity: 0; } }
+@keyframes ticker-dot { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.6); opacity: 0.35; } }
+@keyframes ken-burns { 0% { transform: scale(1.02) translate3d(0, 0, 0); } 100% { transform: scale(1.09) translate3d(-0.8%, -0.8%, 0); } }
+@keyframes marquee { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }
+@keyframes scrub { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .animate-beacon { animation: beacon 1.6s infinite; }
 .animate-rise { animation: rise 0.25s ease-out; }
 .animate-sheet { animation: sheet 0.22s ease-out; }
 .animate-lane { animation: lane 1.4s linear infinite; }
 .animate-ring { animation: ping-ring 1.8s ease-out infinite; }
+.animate-ticker { animation: ticker-dot 2s ease-in-out infinite; }
+.animate-ken { animation: ken-burns 20s ease-in-out alternate infinite; }
+.animate-marquee { animation: marquee 40s linear infinite; }
+.marquee-track:hover .animate-marquee { animation-play-state: paused; }
+.animate-scrub { animation: scrub 5.2s linear forwards; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }

@@ -18,32 +18,45 @@ const radials: Array<Array<[number, number]>> = [
   [[12.93, 77.5838], [12.9255, 77.5468], [12.87, 77.54], [12.79, 77.52]],
 ];
 const labelTop = new Set(['jayanagar', 'whitefield', 'indiranagar']);
-const labelLeft = new Set(['jp-nagar', 'banashankari', 'mg-road', 'kengeri', 'malleshwaram', 'yeshwanthpur']);
+const labelBottom = new Set(['bellandur']);
+const labelLeft = new Set(['jp-nagar', 'banashankari', 'mg-road', 'malleshwaram', 'yeshwanthpur', 'marathahalli', 'hsr']);
 
 /** Bangalore drawn from approximate coordinates. Selecting a pin selects an area. */
 export function CoverageMap({ selected, onSelect, className = '' }: { selected?: string; onSelect?: (id: string) => void; className?: string }) {
   const { t, areaName } = useI18n();
   return (
     <svg style={{ direction: 'ltr' }} viewBox={`0 0 ${W} ${H}`} className={className} role="group" aria-label={t('coverage.mapLabel')}>
-      <rect width={W} height={H} fill="#1a2942" />
-      <polygon points={line(ringRoad)} fill="#213558" />
-      {[[12.935, 77.662, 20, 11], [12.982, 77.62, 8, 9], [13.046, 77.583, 9, 6]].map(([lat, lng, rx, ry]) => { const [x, y] = place({ lat: lat!, lng: lng! }); return <ellipse key={lat} cx={x} cy={y} rx={rx} ry={ry} fill="#35619f" />; })}
-      {[[12.976, 77.594, 13], [12.95, 77.585, 11]].map(([lat, lng, r]) => { const [x, y] = place({ lat: lat!, lng: lng! }); return <circle key={lat} cx={x} cy={y} r={r} fill="#24584f" />; })}
-      {radials.map((r) => <polyline key={line(r)} points={line(r)} fill="none" stroke="#3c5684" strokeWidth="4" strokeLinejoin="round" />)}
-      <polygon points={line(ringRoad)} fill="none" stroke="#f5b82e" strokeWidth="4" strokeLinejoin="round" opacity="0.85" />
-      <text x="470" y="170" fill="#f5b82e" fontSize="14" fontWeight="600">{t('coverage.ringRoad')}</text>
+      <rect width={W} height={H} fill="#0c1320" />
+      <polygon points={line(ringRoad)} fill="#121c2e" />
+      {[[12.935, 77.662, 20, 11], [12.982, 77.62, 8, 9], [13.046, 77.583, 9, 6]].map(([lat, lng, rx, ry]) => { const [x, y] = place({ lat: lat!, lng: lng! }); return <ellipse key={lat} cx={x} cy={y} rx={rx} ry={ry} fill="#1b3b63" />; })}
+      {[[12.976, 77.594, 13], [12.95, 77.585, 11]].map(([lat, lng, r]) => { const [x, y] = place({ lat: lat!, lng: lng! }); return <circle key={lat} cx={x} cy={y} r={r} fill="#16423b" />; })}
+      {radials.map((r) => <polyline key={line(r)} points={line(r)} fill="none" stroke="#253654" strokeWidth="3.5" strokeLinejoin="round" />)}
+      <polygon points={line(ringRoad)} fill="none" stroke="#d9ac4b" strokeWidth="3.5" strokeLinejoin="round" opacity="0.85" />
+      <text x="485" y="165" textAnchor="middle" fill="#d9ac4b" fontSize="13" fontWeight="600">{t('coverage.ringRoad')}</text>
       {AREAS.map((a) => {
         const [x, y] = place(a);
         const on = selected === a.id;
         const left = labelLeft.has(a.id);
         const top = labelTop.has(a.id);
+        const bottom = labelBottom.has(a.id);
         const name = areaName(a.id);
         return (
           <g key={a.id} role="button" tabIndex={0} aria-pressed={on} aria-label={name} className="cursor-pointer outline-offset-4"
             onClick={() => onSelect?.(a.id)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelect?.(a.id); } }}>
             <rect x={left ? x - 110 : x - 14} y={y - 14} width="124" height="28" fill="transparent" />
-            <circle cx={x} cy={y} r={on ? 11 : 6.5} fill={on ? '#f5b82e' : '#fff'} stroke="#101b2d" strokeWidth="3" />
-            <text x={top ? x : left ? x - 13 : x + 13} y={top ? y - 14 : y + 5} textAnchor={top ? 'middle' : left ? 'end' : 'start'} fontSize="15" fontWeight={on ? 700 : 500} fill={on ? '#f5b82e' : '#fff'} stroke="#1a2942" strokeWidth="4" paintOrder="stroke">{name}</text>
+            {on && <circle cx={x} cy={y} r={18} fill="#d9ac4b" opacity="0.2" />}
+            <circle cx={x} cy={y} r={on ? 9.5 : 5.5} fill={on ? '#d9ac4b' : '#f6f4ef'} stroke="#090e17" strokeWidth="2.5" />
+            <text
+              x={top || bottom ? x : left ? x - 12 : x + 12}
+              y={top ? y - 13 : bottom ? y + 22 : y + 4}
+              textAnchor={top || bottom ? 'middle' : left ? 'end' : 'start'}
+              fontSize="13"
+              fontWeight={on ? 700 : 500}
+              fill={on ? '#d9ac4b' : '#f6f4ef'}
+              stroke="#0c1320"
+              strokeWidth="4"
+              paintOrder="stroke"
+            >{name}</text>
           </g>
         );
       })}

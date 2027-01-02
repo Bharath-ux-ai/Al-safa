@@ -87,7 +87,12 @@ function StatusPanel({ booking }: { booking: Booking }) {
   const { t, statusLabel } = useI18n();
   const options = adminStatusOptions(booking);
   const chosen = status && options.includes(status) ? status : '';
-  const cancelReasons = [t('admin.cancelReason1'), t('admin.cancelReason2'), t('admin.cancelReason3'), t('admin.cancelReason4')];
+  const cancelReasons = [
+    { value: 'Customer asked to cancel', label: t('admin.cancelReason1') },
+    { value: 'No technician available', label: t('admin.cancelReason2') },
+    { value: 'Duplicate booking', label: t('admin.cancelReason3') },
+    { value: 'Can’t reach the customer', label: t('admin.cancelReason4') },
+  ];
   return (
     <Panel title={t('admin.changeStatus')}><div className="space-y-3 p-5">
       {options.length ? <>
@@ -104,7 +109,7 @@ export function BookingDetailPage() {
   const { id } = useParams();
   const { data: b, loading } = useBooking(id);
   const { data: payments } = useTransactions({ bookingId: id });
-  const { t, serviceName, areaName, statusLabel } = useI18n();
+  const { t, serviceName, areaName, statusLabel, timelineNote } = useI18n();
   const back = { to: '/admin/bookings', label: t('admin.nav.bookings') };
   if (loading && !b) return <Skeleton rows={5} />;
   if (!b) return <AdminPage title={t('account.notFoundTitle')} back={back}><Panel><EmptyState icon={SearchX} title={t('admin.noSuchBooking')} text={t('admin.noSuchBookingText')} action={<Button to="/admin/bookings">{t('admin.seeAllBookings')}</Button>} /></Panel></AdminPage>;
@@ -112,7 +117,7 @@ export function BookingDetailPage() {
     <AdminPage title={`${serviceName(b.serviceId, b.serviceName)}, ${areaName(b.location.areaId)}`} back={back}>
       <div className="grid items-start gap-6 @4xl:grid-cols-[1.55fr_1fr]">
         <div className="space-y-6">
-          <Panel className="p-5">{b.status === 'cancelled' ? <div><Badge tone="red">{statusLabel('cancelled')}</Badge><p className="mt-2 text-muted">{b.timeline.at(-1)?.note}</p></div> : <TrackingView booking={b} viewer="admin" />}</Panel>
+          <Panel className="p-5">{b.status === 'cancelled' ? <div><Badge tone="red">{statusLabel('cancelled')}</Badge><p className="mt-2 text-muted">{timelineNote(b.timeline.at(-1)?.note)}</p></div> : <TrackingView booking={b} viewer="admin" />}</Panel>
           <Panel title={t('account.bookingDetails')}><div className="px-5"><BookingFacts booking={b} showContact /></div></Panel>
           <Panel title={t('account.payment')} action={<PaymentBadge status={b.paymentStatus} />}><div className="p-5"><PriceBreakdown price={b.price} />{!!payments?.length && <Button to={`/admin/payments?booking=${b.id}`} variant="outline" className="mt-4">{t('admin.viewTransactions')}</Button>}</div></Panel>
         </div>

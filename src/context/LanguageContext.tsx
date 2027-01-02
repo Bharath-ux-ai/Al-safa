@@ -1,17 +1,18 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type {
   BookingStatus, FuelType, PaymentMethod, PaymentStatus, Role, Service, ServiceCategory,
-  TransactionStatus, VehicleType,
+  Settings, TransactionStatus, VehicleType,
 } from '@/types';
 import { money } from '@/utils/format';
 import type { MessageKey } from '@/i18n/locales/en';
 import {
   categoryLabel, categoryShortLabel, createDateFormatters, fuelTypeLabel,
   localizeAreaName, localizeAreaNear, localizeFailureReason, localizeInstrument,
-  localizePriceLabel, localizeService, localizeServiceError, localizeServiceName,
-  localizeTimelineBy, localizeTimelineNote, localizeUiError, paymentMethodLabel, paymentStatusLabel,
-  roleLabel, statusCustomerLine, statusLabel, translate, txnStatusLabel,
-  vehicleTypeLabel, type Vars,
+  localizePriceLabel, localizeProblem, localizeService, localizeServiceError,
+  localizeServiceName, localizeSettings, localizeTimelineBy, localizeTimelineNote,
+  localizeUiError, paymentMethodLabel, paymentStatusLabel, roleLabel,
+  statusCustomerLine, statusLabel, translate, txnStatusLabel, vehicleTypeLabel,
+  type Vars,
 } from '@/i18n/translate';
 import { DEFAULT_LANGUAGE, isLanguage, LANGUAGE_META, type Language, type LanguageMeta } from '@/i18n/types';
 
@@ -43,6 +44,8 @@ export interface I18nValue {
   areaName: (areaId: string) => string;
   areaNear: (areaId: string, fallback?: string) => string;
   priceLabel: (label: string) => string;
+  bookingProblem: (problem: string) => string;
+  settingsText: (s: Settings) => Settings;
   timelineBy: (by: string) => string;
   timelineNote: (note?: string) => string | undefined;
   instrument: (inst: string) => string;
@@ -115,6 +118,8 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       areaName: (areaId) => localizeAreaName(language, areaId),
       areaNear: (areaId, fallback) => localizeAreaNear(language, areaId, fallback),
       priceLabel: (label) => localizePriceLabel(language, label),
+      bookingProblem: (problem) => localizeProblem(language, problem),
+      settingsText: (s) => localizeSettings(language, s),
       timelineBy: (by) => localizeTimelineBy(language, by),
       timelineNote: (note) => localizeTimelineNote(language, note),
       instrument: (inst) => localizeInstrument(language, inst),

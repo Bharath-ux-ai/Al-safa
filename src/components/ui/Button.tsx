@@ -6,12 +6,12 @@ type Variant = 'primary' | 'accent' | 'outline' | 'ghost' | 'danger' | 'light';
 type Size = 'sm' | 'md' | 'lg';
 
 const variants: Record<Variant, string> = {
-  primary: 'bg-blue text-white hover:bg-blue-dark',
-  accent: 'bg-yellow text-navy hover:bg-yellow-dark',
-  outline: 'border border-line bg-white text-navy hover:border-navy/40',
+  primary: 'bg-navy text-white hover:bg-navy-800 shadow-xs',
+  accent: 'bg-yellow text-navy hover:bg-yellow-dark shadow-xs',
+  outline: 'border border-line bg-white text-navy hover:border-navy/35 hover:bg-ground/60',
   ghost: 'text-navy hover:bg-navy/5',
   danger: 'bg-red text-white hover:bg-[#a62722]',
-  light: 'border border-white/25 text-white hover:bg-white/10',
+  light: 'border border-white/25 bg-white/[0.06] text-white backdrop-blur-sm hover:bg-white/14',
 };
 const sizes: Record<Size, string> = {
   sm: 'min-h-9 px-3 text-sm', md: 'min-h-11 px-4 text-[15px]', lg: 'min-h-13 px-6 text-base',

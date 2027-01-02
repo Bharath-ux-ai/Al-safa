@@ -10,11 +10,8 @@ import { services } from '@/services';
 
 const links: Array<{ to: string; key: MessageKey; on: (p: string) => boolean }> = [
   { to: '/demo', key: 'demoBar.guide', on: (p: string) => p === '/demo' },
-  { to: '/', key: 'demoBar.website', on: (p: string) => !/^\/(demo|app|tech|admin)(\/|$)/.test(p) },
-  { to: '/app/home', key: 'demoBar.customerApp', on: (p: string) => p.startsWith('/app') },
-  { to: '/tech', key: 'demoBar.techApp', on: (p: string) => p.startsWith('/tech') },
+  { to: '/', key: 'demoBar.website', on: (p: string) => !/^\/(demo|admin)(\/|$)/.test(p) },
   { to: '/admin', key: 'demoBar.admin', on: (p: string) => p.startsWith('/admin') },
-  { to: '/demo/live', key: 'demoBar.live', on: (p: string) => p === '/demo/live' },
 ];
 
 export function ResetDemoDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -35,26 +32,29 @@ export function ResetDemoDialog({ open, onClose }: { open: boolean; onClose: () 
   );
 }
 
-/** Always-visible strip for moving between the four experiences. */
+/** Always-visible strip on demo and admin screens; hidden on public website pages. */
 export function DemoBar() {
   const { pathname } = useLocation();
   const [resetting, setResetting] = useState(false);
   const bar = useRef<HTMLElement>(null);
   const { t } = useI18n();
+  const embedded = useEmbedded();
+  const visible = !embedded && /^\/(demo|admin)(\/|$)/.test(pathname);
   useEffect(() => {
+    if (!visible) return;
     const on = bar.current?.querySelector<HTMLElement>('[aria-current]');
-    if (on && bar.current) bar.current.scrollLeft = on.offsetLeft - 12;
-  }, [pathname]);
-  if (useEmbedded()) return null;
+    on?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+  }, [pathname, visible]);
+  if (!visible) return null;
   return (
     <nav ref={bar} aria-label={t('demoBar.navLabel')} className="on-dark no-bar sticky top-0 z-50 flex h-11 items-center gap-1 overflow-x-auto bg-[#0a1220] px-3 text-sm text-white">
       {links.map((l) => (
         <Link key={l.to} to={l.to} aria-current={l.on(pathname) ? 'page' : undefined}
-          className={`flex h-8 shrink-0 items-center rounded-md px-3 font-medium ${l.on(pathname) ? 'bg-yellow text-navy' : 'text-white/75 hover:text-white'}`}>{t(l.key)}</Link>
+          className={`flex h-8 shrink-0 items-center rounded-md px-2.5 font-medium whitespace-nowrap ${l.on(pathname) ? 'bg-yellow text-navy' : 'text-white/75 hover:text-white'}`}>{t(l.key)}</Link>
       ))}
       <div className="ms-auto flex shrink-0 items-center gap-2">
         <LanguageSelect variant="dark" compact />
-        <button type="button" onClick={() => setResetting(true)} className="flex h-8 shrink-0 items-center gap-1.5 rounded-md px-3 font-medium text-white/75 hover:text-white"><RotateCcw size={15} aria-hidden />{t('demoBar.reset')}</button>
+        <button type="button" onClick={() => setResetting(true)} className="flex h-8 shrink-0 items-center gap-1.5 rounded-md px-2.5 font-medium whitespace-nowrap text-white/75 hover:text-white"><RotateCcw size={15} aria-hidden />{t('demoBar.reset')}</button>
       </div>
       <ResetDemoDialog open={resetting} onClose={() => setResetting(false)} />
     </nav>

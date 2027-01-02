@@ -12,7 +12,7 @@ import { PriceBreakdown } from '../PriceBreakdown';
 export function ReviewStep({ draft, goTo }: { draft: Draft; goTo: (s: Step) => void }) {
   const { data: catalog } = useCatalog();
   const { data: quote } = useQuery(() => services.bookings.quote(draft), [draft.serviceId, draft.timing, draft.scheduledFor]);
-  const { t, service, areaName, formatDateTime } = useI18n();
+  const { t, service, areaName, formatDateTime, bookingProblem } = useI18n();
   if (!catalog || !quote) return <Skeleton />;
   const foundService = catalog.find((s) => s.id === draft.serviceId);
   const rows: Array<[string, Step, React.ReactNode]> = [
@@ -21,7 +21,7 @@ export function ReviewStep({ draft, goTo }: { draft: Draft; goTo: (s: Step) => v
     [t('booking.review.contact'), 'contact', <>{draft.contact.name}, <span dir="ltr" className="inline-block">{phoneText(normalisePhone(draft.contact.phone))}</span></>],
     [t('booking.review.location'), 'location', [draft.address, draft.landmark, areaName(draft.areaId)].filter(Boolean).join(', ')],
     [t('booking.review.when'), 'timing', draft.timing === 'immediate' ? t('booking.asap') : formatDateTime(draft.scheduledFor)],
-    [t('booking.review.problem'), 'problem', draft.problem],
+    [t('booking.review.problem'), 'problem', bookingProblem(draft.problem)],
   ];
   return (
     <div className="space-y-6">

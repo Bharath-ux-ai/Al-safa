@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { AREAS } from '@/data/areas';
+import { DEFAULT_SETTINGS } from '@/data/seed';
 import { SEED_SERVICES } from '@/data/services';
 import { en, type MessageKey } from './locales/en';
 import {
-  LOCALE_MESSAGES, localizeAreaName, localizeService, localizeServiceError,
-  localizeUiError, translate,
+  LOCALE_MESSAGES, localizeAreaName, localizeProblem, localizeService,
+  localizeServiceError, localizeSettings, localizeTimelineNote, localizeUiError,
+  translate,
 } from './translate';
 import { LANGUAGE_META, LANGUAGES } from './types';
 
@@ -13,11 +15,11 @@ const placeholders = (text: string) => [...text.matchAll(/\{\{(\w+)\}\}/g)].map(
 describe('i18n locales', () => {
   const keys = Object.keys(en) as MessageKey[];
 
-  it('includes English plus Kannada, Telugu, Malayalam, Tamil, Arabic and Urdu', () => {
-    expect(LANGUAGES).toEqual(['en', 'kn', 'te', 'ml', 'ta', 'ar', 'ur']);
+  it('includes English, Hindi, Kannada, Telugu, Malayalam, Tamil, Arabic and Urdu', () => {
+    expect(LANGUAGES).toEqual(['en', 'hi', 'kn', 'te', 'ml', 'ta', 'ar', 'ur']);
     expect(LANGUAGE_META.ar.dir).toBe('rtl');
     expect(LANGUAGE_META.ur.dir).toBe('rtl');
-    for (const code of ['en', 'kn', 'te', 'ml', 'ta'] as const) {
+    for (const code of ['en', 'hi', 'kn', 'te', 'ml', 'ta'] as const) {
       expect(LANGUAGE_META[code].dir).toBe('ltr');
     }
   });
@@ -32,9 +34,12 @@ describe('i18n locales', () => {
     }
   });
 
-  it('interpolates variables and translates seed services and areas', () => {
+  it('interpolates variables, isolates RTL variables, and translates services and areas', () => {
     for (const lang of LANGUAGES) {
-      expect(translate(lang, 'booking.stepOf', { current: 2, total: 7 })).not.toContain('{{');
+      const msg = translate(lang, 'booking.stepOf', { current: 2, total: 7 });
+      expect(msg).not.toContain('{{');
+      if (LANGUAGE_META[lang].dir === 'rtl') expect(msg).toContain('\u20682\u2069');
+
       for (const svc of SEED_SERVICES) {
         const localized = localizeService(lang, svc);
         expect(localized.name).toBeTruthy();
@@ -47,7 +52,12 @@ describe('i18n locales', () => {
     }
   });
 
-  it('translates known service and UI errors while keeping English intact', () => {
+  it('translates seed problems, default settings, timeline notes, and errors cleanly', () => {
+    expect(localizeProblem('hi', en['seedProblem.1'])).toBe(LOCALE_MESSAGES.hi['seedProblem.1']);
+    expect(localizeProblem('ta', 'Emergency: The battery is dead')).toContain(LOCALE_MESSAGES.ta['svc.svc-battery.symptom']);
+    expect(localizeSettings('kn', DEFAULT_SETTINGS).address).toBe(LOCALE_MESSAGES.kn['settings.defaultAddress']);
+    expect(localizeTimelineNote('ml', 'Rejected: Too far away')).toContain(LOCALE_MESSAGES.ml['tech.rejectReason1']);
+    expect(localizeTimelineNote('hi', 'The problem is solved')).toBe(LOCALE_MESSAGES.hi['cancel.reason1']);
     expect(localizeServiceError('ta', 'Email or password is incorrect.')).not.toBe('Email or password is incorrect.');
     expect(localizeServiceError('ar', 'This is a customer account. Use the customer login.')).not.toContain('This is a');
     expect(localizeUiError('kn', 'Enter a full name.')).not.toBe('Enter a full name.');

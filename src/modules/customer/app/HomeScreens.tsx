@@ -40,7 +40,7 @@ export function HomeScreen() {
         <section>
           <div className="mb-3 flex items-center justify-between"><h2 className="text-lg">{t('account.bookService')}</h2><Link to="/app/services" className="text-sm font-semibold text-blue">{t('app.seePrices')}</Link></div>
           <div className="grid grid-cols-4 gap-2">
-            {catalog.filter((s) => s.enabled).slice(0, 8).map((s) => <Link key={s.id} to={`/app/book?service=${s.id}`} className="flex flex-col items-center gap-2 rounded-xl py-2.5 text-center text-[13px] leading-tight font-medium hover:bg-white"><span className="grid size-13 place-items-center rounded-2xl bg-white text-blue ring-1 ring-line"><ServiceIcon category={s.category} size={25} /></span>{categoryShortLabel(s.category)}</Link>)}
+            {catalog.filter((s) => s.enabled).slice(0, 8).map((s) => <Link key={s.id} to={`/app/book?service=${s.id}`} className="flex min-w-0 flex-col items-center gap-2 rounded-xl px-1 py-2.5 text-center text-[12px] leading-snug font-medium break-words hover:bg-white"><span className="grid size-13 place-items-center rounded-2xl bg-white text-blue ring-1 ring-line"><ServiceIcon category={s.category} size={25} /></span><span className="w-full break-words">{categoryShortLabel(s.category)}</span></Link>)}
           </div>
         </section>
         <section>

@@ -1,15 +1,12 @@
 import { createBrowserRouter, createHashRouter, createMemoryRouter } from 'react-router';
-import { LivePage } from '@/modules/demo/LivePage';
 import { routes } from '@/routes';
-import { registerPaneRoutes } from '@/routes/paneRoutes';
 
-registerPaneRoutes(() => routes([]));
-const tree = routes([{ path: 'demo/live', element: <LivePage /> }]);
+const tree = routes([]);
 
 const KEY = 'alsafa.route';
 /** Hosted previews can't own the address bar, so the current screen is remembered in the tab. */
 function previewRouter() {
-  let start = '/demo';
+  let start = '/';
   try { start = sessionStorage.getItem(KEY) ?? start; } catch { /* start at the guide */ }
   const router = createMemoryRouter(tree, { initialEntries: [start] });
   router.subscribe(({ location }) => { try { sessionStorage.setItem(KEY, location.pathname + location.search); } catch { /* not remembered */ } });

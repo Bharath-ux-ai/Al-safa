@@ -1,25 +1,31 @@
 import type {
   BookingStatus, FuelType, PaymentMethod, PaymentStatus, Role, Service, ServiceCategory,
-  TransactionStatus, VehicleType,
+  Settings, TransactionStatus, VehicleType,
 } from '@/types';
 import { SEED_SERVICES } from '@/data/services';
 import { ar } from './locales/ar';
 import { en, type MessageKey, type Messages } from './locales/en';
+import { hi } from './locales/hi';
 import { kn } from './locales/kn';
 import { ml } from './locales/ml';
 import { ta } from './locales/ta';
 import { te } from './locales/te';
 import { ur } from './locales/ur';
-import { DEFAULT_LANGUAGE, LANGUAGE_META, type Language } from './types';
+import { DEFAULT_LANGUAGE, LANGUAGE_META, LANGUAGES, type Language } from './types';
 
-export const LOCALE_MESSAGES: Record<Language, Messages> = { en, kn, te, ml, ta, ar, ur };
+export const LOCALE_MESSAGES: Record<Language, Messages> = { en, hi, kn, te, ml, ta, ar, ur };
 
 export type Vars = Record<string, string | number>;
 
 export function translate(lang: Language, key: MessageKey, vars?: Vars): string {
   const template = LOCALE_MESSAGES[lang]?.[key] ?? en[key];
   if (!vars) return template;
-  return template.replace(/\{\{(\w+)\}\}/g, (_, k: string) => (k in vars ? String(vars[k]) : `{{${k}}}`));
+  const rtl = LANGUAGE_META[lang]?.dir === 'rtl';
+  return template.replace(/\{\{(\w+)\}\}/g, (_, k: string) => {
+    if (!(k in vars)) return `{{${k}}}`;
+    const v = String(vars[k]);
+    return rtl ? `\u2068${v}\u2069` : v;
+  });
 }
 
 const seedById = new Map(SEED_SERVICES.map((s) => [s.id, s]));
@@ -70,12 +76,52 @@ export function localizePriceLabel(lang: Language, label: string): string {
   return label;
 }
 
-const REJECT_KEYS: Record<string, MessageKey> = {
-  'Too far away': 'tech.rejectReason1',
-  'Missing a tool or part': 'tech.rejectReason2',
-  'Vehicle problem': 'tech.rejectReason3',
-  'Shift is ending': 'tech.rejectReason4',
-};
+const REASON_KEYS: MessageKey[] = [
+  'tech.rejectReason1', 'tech.rejectReason2', 'tech.rejectReason3', 'tech.rejectReason4',
+  'cancel.reason1', 'cancel.reason2', 'cancel.reason3', 'cancel.reason4',
+  'admin.cancelReason1', 'admin.cancelReason2', 'admin.cancelReason3', 'admin.cancelReason4',
+];
+
+const REASON_LOOKUP = new Map<string, MessageKey>();
+for (const l of LANGUAGES) {
+  for (const k of REASON_KEYS) REASON_LOOKUP.set(LOCALE_MESSAGES[l][k], k);
+}
+
+const SEED_PROBLEM_KEYS: MessageKey[] = [
+  'seedProblem.1', 'seedProblem.2', 'seedProblem.3', 'seedProblem.4', 'seedProblem.5',
+  'seedProblem.6', 'seedProblem.7', 'seedProblem.8', 'seedProblem.9', 'seedProblem.10',
+  'seedProblem.11', 'seedProblem.12', 'seedProblem.13', 'seedProblem.14',
+];
+const SEED_PROBLEM_LOOKUP = new Map<string, MessageKey>(SEED_PROBLEM_KEYS.map((k) => [en[k], k]));
+
+const EMERGENCY_LOOKUP = new Map<string, string>();
+for (const l of LANGUAGES) {
+  for (const svc of SEED_SERVICES) {
+    const sym = translate(l, `svc.${svc.id}.symptom` as MessageKey);
+    const full = translate(l, 'app.emergencyPrefix', { symptom: sym }).replace(/[\u2068\u2069]/g, '');
+    EMERGENCY_LOOKUP.set(full, svc.id);
+  }
+}
+
+export function localizeProblem(lang: Language, problem: string): string {
+  const seedKey = SEED_PROBLEM_LOOKUP.get(problem);
+  if (seedKey) return translate(lang, seedKey);
+  const emergencySvcId = EMERGENCY_LOOKUP.get(problem.replace(/[\u2068\u2069]/g, ''));
+  if (emergencySvcId) {
+    const symptom = translate(lang, `svc.${emergencySvcId}.symptom` as MessageKey);
+    return translate(lang, 'app.emergencyPrefix', { symptom });
+  }
+  return problem;
+}
+
+export function localizeSettings(lang: Language, s: Settings): Settings {
+  if (lang === 'en') return s;
+  return {
+    ...s,
+    businessName: s.businessName === en['settings.defaultBusinessName'] ? translate(lang, 'settings.defaultBusinessName') : s.businessName,
+    address: s.address === en['settings.defaultAddress'] ? translate(lang, 'settings.defaultAddress') : s.address,
+  };
+}
 
 export function localizeTimelineBy(lang: Language, by: string): string {
   if (lang === 'en') return by;
@@ -84,14 +130,18 @@ export function localizeTimelineBy(lang: Language, by: string): string {
 }
 
 export function localizeTimelineNote(lang: Language, note?: string): string | undefined {
-  if (!note || lang === 'en') return note;
+  if (!note) return note;
+  const reasonKey = REASON_LOOKUP.get(note);
+  if (reasonKey) return translate(lang, reasonKey);
+  if (lang === 'en') return note;
   if (note === 'Updated by admin') return translate(lang, 'ui.updatedByAdmin');
   const assigned = /^Assigned to (.+)$/.exec(note);
   if (assigned) return translate(lang, 'ui.assignedTo', { name: assigned[1]! });
   const rejected = /^Rejected: (.+)$/.exec(note);
   if (rejected) {
     const raw = rejected[1]!;
-    const reason = REJECT_KEYS[raw] ? translate(lang, REJECT_KEYS[raw]) : raw;
+    const rk = REASON_LOOKUP.get(raw);
+    const reason = rk ? translate(lang, rk) : raw;
     return translate(lang, 'ui.rejectedReason', { reason });
   }
   return note;
